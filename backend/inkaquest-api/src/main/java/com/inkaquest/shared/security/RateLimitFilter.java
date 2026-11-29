@@ -29,6 +29,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     /** Webhooks y verificación pública: abuso directo contra recursos externos. */
     private static final Set<String> RUTAS_ESTRICTAS = Set.of(
             "/api/v1/webhooks/culqi",
+            "/api/v1/webhooks/mercadopago",
             "/api/v1/certificados/verificar");
 
     /** Rutas caras (IA y pagos): se limitan más que el resto. */

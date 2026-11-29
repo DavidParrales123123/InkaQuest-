@@ -89,6 +89,17 @@ export class PaymentService {
     return res.data!;
   }
 
+  /** Crea un Checkout Pro de Mercado Pago y devuelve la URL de pago. */
+  async crearPagoMercadoPago(numero: string): Promise<{ initPoint: string }> {
+    const res = await firstValueFrom(
+      this.http.post<ApiResponse<{ initPoint: string }>>(
+        `${this.pagosUrl}/mercadopago/${encodeURIComponent(numero)}`,
+        {}
+      )
+    );
+    return res.data!;
+  }
+
   /** Obtiene los pedidos del usuario autenticado. */
   async misPedidos(): Promise<PedidoResponse[]> {
     const res = await firstValueFrom(

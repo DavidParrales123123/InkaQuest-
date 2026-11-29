@@ -65,6 +65,13 @@ interface PagoPendiente {
                 </select>
               </div>
 
+              <div class="mt-3">
+                <button type="button" class="btn btn-outline btn-sm" [disabled]="procesandoPago()" (click)="pagarConMercadoPago()">
+                  {{ procesandoPago() ? 'Redirigiendo…' : 'Pagar con Mercado Pago' }}
+                </button>
+                <p class="mt-2 text-xs text-marine-400">Te llevaremos a la página segura de Mercado Pago. Tu tarjeta se ingresa allí; InkaQuest nunca la ve.</p>
+              </div>
+
               @if (tarjetas().length > 0) {
                 <div>
                   <h3 class="text-sm font-bold uppercase tracking-wider text-marine-500">Tus tarjetas guardadas</h3>
@@ -357,6 +364,25 @@ export class PaymentsComponent implements OnInit {
 
   private pagoSeleccionado(): PagoPendiente | null {
     return this.pagables().find((p) => p.id === this.matriculaSel()) ?? this.pagables()[0] ?? null;
+  }
+
+  /** Paga con Mercado Pago (Checkout Pro): el backend crea la preferencia y redirige. */
+  protected async pagarConMercadoPago(): Promise<void> {
+    const pago = this.pagoSeleccionado();
+    if (!pago) { this.mensajePago.set({ ok: false, texto: 'Selecciona un pago pendiente.' }); return; }
+    if (!pago.pedidoNumero) {
+      this.mensajePago.set({ ok: false, texto: 'Este pago aún no tiene un pedido. Inténtalo de nuevo en unos segundos.' });
+      return;
+    }
+    this.procesandoPago.set(true);
+    this.mensajePago.set(null);
+    try {
+      const respuesta = await this.paymentService.crearPagoMercadoPago(pago.pedidoNumero);
+      window.location.href = respuesta.initPoint;
+    } catch (e) {
+      this.mensajePago.set({ ok: false, texto: e instanceof Error ? e.message : 'No se pudo iniciar el pago con Mercado Pago.' });
+      this.procesandoPago.set(false);
+    }
   }
 
   private async completarPago(source: { culqiToken?: string; metodoPagoId?: string }): Promise<void> {
