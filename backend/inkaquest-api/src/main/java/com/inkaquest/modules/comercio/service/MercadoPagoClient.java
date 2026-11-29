@@ -71,9 +71,14 @@ public class MercadoPagoClient {
                 throw new MPException("Mercado Pago rechazó la preferencia (HTTP "
                         + response.statusCode() + "): " + detalle);
             }
-            String sandbox = json.path("sandbox_init_point").asText(null);
-            String init = json.path("init_point").asText(null);
-            String url = (sandbox != null && !sandbox.isBlank()) ? sandbox : init;
+            // init_point ya apunta al entorno correcto según las credenciales
+            // (TEST -> sandbox, APP_USR -> producción). sandbox_init_point es
+            // solo un alias de prueba y enviaría a un alumno al sandbox aunque
+            // el comercio esté en producción.
+            String url = json.path("init_point").asText(null);
+            if (url == null || url.isBlank()) {
+                url = json.path("sandbox_init_point").asText(null);
+            }
             if (url == null || url.isBlank()) {
                 throw new MPException("Mercado Pago no devolvió una URL de pago.");
             }
