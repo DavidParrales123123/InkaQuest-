@@ -451,7 +451,7 @@ public class ChatbotService {
                 "contents", contents,
                 "systemInstruction", Map.of("parts", List.of(Map.of("text", SYSTEM_PROMPT))),
                 "tools", List.of(Map.of("google_search", Map.of())),
-                "generationConfig", Map.of("temperature", 0.7, "maxOutputTokens", 1800));
+                "generationConfig", Map.of("temperature", 0.7, "maxOutputTokens", 4096));
         try {
             JsonNode respuesta = http.post().uri(URI.create(endpoint)).contentType(MediaType.APPLICATION_JSON)
                     .body(body)
@@ -541,7 +541,7 @@ public class ChatbotService {
     }
 
     private AiResult consultarProveedor(List<Map<String, Object>> mensajesIA, String modeloAUsar) {
-        return consultarProveedor(mensajesIA, modeloAUsar, 1800, 0.7);
+        return consultarProveedor(mensajesIA, modeloAUsar, 4096, 0.7);
     }
 
     private AiResult consultarProveedor(List<Map<String, Object>> mensajesIA, String modeloAUsar,
